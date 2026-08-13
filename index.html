@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Jewels</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#fff8f2;color:#333}
+header{background:#222;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:bold;color:#f5c76b}
+#cartButton{background:#f5c76b;border:0;padding:10px 15px;border-radius:20px;cursor:pointer;font-weight:bold;transition:.25s}
+#cartButton.bump{transform:scale(1.2)}
+.hero{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#f8d9c5,#fff)}
+.hero h1{font-size:42px;color:#6d3d20;margin-bottom:10px}.hero p{font-size:18px;color:#666}
+.search{text-align:center;padding:25px}.search input{width:90%;max-width:500px;padding:14px;border:1px solid #ccc;border-radius:25px;outline:none;font-size:16px}
+.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 20px 25px}
+.categories button{border:0;padding:10px 18px;border-radius:20px;background:#ead5c4;cursor:pointer;transition:.3s}
+.categories button:hover{background:#d4a373;color:white;transform:translateY(-2px)}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding:20px 6%}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #0002;transition:.3s;position:relative}
+.card:hover{transform:translateY(-7px)}.card img{width:100%;height:210px;object-fit:cover}
+.card-content{padding:15px}.card h3{margin-bottom:8px}.price{color:#a45c24;font-size:19px;font-weight:bold;margin:8px 0}
+.add{width:100%;padding:11px;border:0;background:#222;color:white;border-radius:7px;cursor:pointer;transition:.3s}
+.add:hover{background:#a45c24;transform:scale(1.02)}
+.wish{position:absolute;right:12px;top:12px;background:white;border:0;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;transition:.2s}
+.wish:hover{transform:scale(1.2)}
+.cart{position:fixed;right:-400px;top:0;width:350px;max-width:90%;height:100%;background:white;z-index:20;padding:20px;box-shadow:-5px 0 20px #0003;transition:right .4s ease;overflow-y:auto}
+.cart.open{right:0}.close{float:right;border:0;background:#eee;padding:6px 10px;cursor:pointer}.cart h2{margin-bottom:20px}
+.cart-item{display:flex;gap:10px;align-items:center;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #ddd}
+.cart-item img{width:65px;height:65px;object-fit:cover;border-radius:8px}.qty button{padding:3px 8px;margin:3px;border:0;cursor:pointer}
+.remove{color:red;cursor:pointer;font-size:13px}.total{font-size:21px;font-weight:bold;margin-top:20px}
+.checkout{width:100%;padding:13px;margin-top:15px;background:#a45c24;color:white;border:0;border-radius:7px;cursor:pointer}
+.celebration{position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden}
+.ribbon{position:absolute;width:10px;height:28px;top:-40px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(50vh) rotate(180deg)}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+footer{text-align:center;background:#222;color:white;padding:25px;margin-top:40px}
+@media(max-width:600px){.hero h1{font-size:32px}.products{padding:15px;grid-template-columns:repeat(2,1fr);gap:12px}.card img{height:160px}.card-content{padding:10px}.card h3{font-size:15px}.price{font-size:16px}.cart{width:330px}.ribbon{width:7px;height:22px}}
+</style>
+</head>
+<body>
+<header><div class="logo">💎 Royal Jewels</div><button id="cartButton" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button></header>
+<section class="hero"><h1>✨ Royal Jewellery ✨</h1><p>Elegant jewellery for every special moment.</p></section>
+<div class="search"><input id="search" type="text" placeholder="🔍 Search jewellery..." oninput="displayProducts()"></div>
+<div class="categories">
+<button onclick="setCategory('All')">All</button><button onclick="setCategory('Rings')">💍 Rings</button><button onclick="setCategory('Necklaces')">📿 Necklaces</button><button onclick="setCategory('Earrings')">✨ Earrings</button><button onclick="setCategory('Bracelets')">🌟 Bracelets</button>
+</div>
+<section class="products" id="products"></section>
+<div class="cart" id="cart"><button class="close" onclick="closeCart()">✕</button><h2>🛒 Your Cart</h2><div id="cartItems"></div><div class="total">Total: ₹<span id="total">0</span></div><button class="checkout" onclick="checkout()">Proceed to Checkout</button></div>
+<footer><p>💎 Royal Jewels</p><p>© 2026 All Rights Reserved</p></footer>
+<script>
+const products=[
+{id:1,name:"Diamond Ring",category:"Rings",price:4999,image:"https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80"},
+{id:2,name:"Gold Necklace",category:"Necklaces",price:8999,image:"https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80"},
+{id:3,name:"Pearl Earrings",category:"Earrings",price:2499,image:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=600&q=80"},
+{id:4,name:"Gold Bracelet",category:"Bracelets",price:5999,image:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=600&q=80"},
+{id:5,name:"Silver Ring",category:"Rings",price:1999,image:"https://images.unsplash.com/photo-1603561596112-db4f7e8c7c3b?auto=format&fit=crop&w=600&q=80"},
+{id:6,name:"Pearl Necklace",category:"Necklaces",price:6999,image:"https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=600&q=80"}];
+let cart=JSON.parse(localStorage.getItem("jewelleryCart"))||[],wishlist=JSON.parse(localStorage.getItem("wishlist"))||[],currentCategory="All";
+function saveData(){localStorage.setItem("jewelleryCart",JSON.stringify(cart));localStorage.setItem("wishlist",JSON.stringify(wishlist))}
+function displayProducts(){
+const c=document.getElementById("products"),s=document.getElementById("search").value.toLowerCase();c.innerHTML="";
+const filtered=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&p.name.toLowerCase().includes(s));
+if(!filtered.length){c.innerHTML="<h2>No jewellery found 😔</h2>";return}
+filtered.forEach(p=>{const card=document.createElement("div");card.className="card";card.innerHTML=`<button class="wish" onclick="toggleWishlist(${p.id})">${wishlist.includes(p.id)?"❤️":"♡"}</button><img src="${p.image}"><div class="card-content"><h3>${p.name}</h3><p>${p.category}</p><div class="price">₹${p.price.toLocaleString("en-IN")}</div><button class="add" onclick="addToCart(${p.id})">🛒 Add to Cart</button></div>`;c.appendChild(card)})}
+function setCategory(c){currentCategory=c;displayProducts()}
+function addToCart(id){let x=cart.find(i=>i.id===id);if(x)x.quantity++;else cart.push({id,quantity:1});saveData();updateCart();celebrateCart()}
+function celebrateCart(){
+const box=document.createElement("div");box.className="celebration";document.body.appendChild(box);
+const colors=["#f5c76b","#e91e63","#9c27b0","#2196f3","#4caf50"];
+for(let i=0;i<45;i++){const r=document.createElement("div");r.className="ribbon";r.style.left=Math.random()*100+"%";r.style.animationDelay=Math.random()*.5+"s";r.style.background=colors[Math.floor(Math.random()*colors.length)];box.appendChild(r)}
+const b=document.getElementById("cartButton");b.classList.add("bump");setTimeout(()=>b.classList.remove("bump"),300);setTimeout(()=>box.remove(),2500)}
+function updateCart(){
+const c=document.getElementById("cartItems");c.innerHTML="";let total=0,count=0;
+cart.forEach(i=>{const p=products.find(x=>x.id===i.id);if(!p)return;total+=p.price*i.quantity;count+=i.quantity;const d=document.createElement("div");d.className="cart-item";d.innerHTML=`<img src="${p.image}"><div><strong>${p.name}</strong><p>₹${p.price.toLocaleString("en-IN")}</p><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${i.quantity}<button onclick="changeQty(${p.id},1)">+</button></div><span class="remove" onclick="removeFromCart(${p.id})">Remove</span></div>`;c.appendChild(d)});
+document.getElementById("total").textContent=total.toLocaleString("en-IN");document.getElementById("cartCount").textContent=count}
+function changeQty(id,n){const i=cart.find(x=>x.id===id);if(!i)return;i.quantity+=n;if(i.quantity<=0)cart=cart.filter(x=>x.id!==id);saveData();updateCart()}
+function removeFromCart(id){cart=cart.filter(x=>x.id!==id);saveData();updateCart()}
+function toggleWishlist(id){if(wishlist.includes(id))wishlist=wishlist.filter(x=>x!==id);else wishlist.push(id);saveData();displayProducts()}
+function openCart(){document.getElementById("cart").classList.add("open")}
+function closeCart(){document.getElementById("cart").classList.remove("open")}
+function checkout(){if(!cart.length){alert("Your cart is empty!");return}alert("🎉 Demo checkout successful!\n\nThank you for shopping with Royal Jewels.")}
+displayProducts();updateCart();
+</script>
+</body>
+</html>
